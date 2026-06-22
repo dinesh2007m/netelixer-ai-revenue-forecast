@@ -1,6 +1,11 @@
 import streamlit as st
 import pandas as pd
+import google.generativeai as genai
+genai.configure(
+    api_key=st.secrets["GEMINI_API_KEY"]
+)
 
+model = genai.GenerativeModel("gemini-2.5-flash")
 st.set_page_config(page_title="AI Revenue Forecast", layout="wide")
 
 st.title("🚀 AI Revenue Forecast Dashboard")
@@ -255,3 +260,24 @@ st.metric(
 )
 
 st.progress(confidence / 100)
+st.header("🤖 Gemini AI Marketing Assistant")
+
+if st.button("Generate AI Insights"):
+
+    prompt = f"""
+    Average ROAS: {avg_roas}
+
+    Best Channel: {top_channel}
+
+    Give:
+    1. Key Marketing Insights
+    2. Risks
+    3. Budget Optimization Ideas
+    4. Growth Recommendations
+    """
+
+    with st.spinner("Gemini AI is analyzing..."):
+        response = model.generate_content(prompt)
+
+    st.success("Analysis Generated Successfully")
+    st.write(response.text)
